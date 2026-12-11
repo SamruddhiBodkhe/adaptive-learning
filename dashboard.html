@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - QuizMaster</title>
+    <style>
+        :root {
+            --primary-color: #4a6bfa;
+            --primary-dark: #3451c9;
+            --primary-light: #eaefff;
+            --secondary-color: #ff6b6b;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --light-text: #777777;
+            --background: #f5f7fb;
+            --white: #ffffff;
+            --light-gray: #f1f4f9;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Header styles */
+        header {
+            background-color: var(--white);
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-right: 2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: '✓';
+            margin-right: 8px;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .user-greeting {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(74, 107, 250, 0.3);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-large {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Dashboard grid layout */
+        .dashboard-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* Stats styles */
+        .stats-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        /* Subjects section */
+        .subjects-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .subject-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .subject-card {
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            transition: var(--transition);
+            cursor: pointer;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .subject-description {
+            font-size: 0.9rem;
+            color: var(--light-text);
+            margin-bottom: 1rem;
+        }
+
+        .subject-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+
+        /* Recent activity section */
+        .activity-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            grid-row: span 2;
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .activity-date {
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+
+        .activity-description {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .activity-score {
+            font-weight: 600;
+            color: var(--success-color);
+        }
+
+        /* Quick actions section */
+        .quick-actions {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        /* Analytics section */
+        .analytics-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Insights Dashboard Styles */
+        .quiz-insights-dashboard {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0 auto;
+            background-color: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        .analytics-container {
+            padding: 1.5rem;
+        }
+
+        .analytics-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .primary-insight {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .insight-card {
+            background-color: var(--light-gray);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-history,
+        .knowledge-gaps {
+            background-color: var(--light-gray);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-items,
+        .gap-items {
+            margin-top: 1rem;
+        }
+
+        .score-item,
+        .gap-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .score-date,
+        .gap-section {
+            width: 120px;
+            font-size: 0.9rem;
+        }
+
+        .score-value,
+        .gap-score {
+            width: 60px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .score-bar,
+        .gap-bar {
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            margin-top: 4px;
+            margin-left: 10px;
+            min-width: 10px;
+            flex-grow: 1;
+        }
+
+        .gap-bar {
+            background-color: var(--secondary-color);
+        }
+
+        .trend-indicator,
+        .time-efficiency,
+        .recommendation-indicator {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .trend-improving {
+            color: var(--success-color);
+        }
+
+        .trend-declining {
+            color: var(--danger-color);
+        }
+
+        .trend-stable {
+            color: var(--warning-color);
+        }
+
+        .efficiency-very_fast {
+            color: var(--danger-color);
+        }
+
+        .efficiency-efficient {
+            color: var(--success-color);
+        }
+
+        .efficiency-methodical,
+        .efficiency-slow {
+            color: var(--warning-color);
+        }
+
+        .gemini-insights {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0 0 8px 8px;
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .gemini-content {
+            line-height: 1.6;
+        }
+
+        .insights-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Questions section */
+        #question-container {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.5rem;
+            background-color: var(--light-gray);
+            border: 1px solid #e1e8ed;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-label:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary-color);
+        }
+
+        .option-input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .option-input:checked+.option-label {
+            background-color: var(--primary-light);
+            border-color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .option-input:checked+.option-label::before {
+            content: '✓';
+            position: absolute;
+            right: 15px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: var(--white);
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text);
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: var(--text-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Empty state styles */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .empty-description {
+            color: var(--light-text);
+            margin-bottom: 2rem;
+        }
+
+        /* Loader styles */
+        .loader-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .loader {
+            border: 4px solid var(--light-gray);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-details {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .insights-container.error {
+            padding: 1.5rem;
+            background-color: #fff8f8;
+            border-left: 4px solid var(--danger-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .activity-section {
+                grid-row: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-overview {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .subject-cards,
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .logo {
+                margin-right: 0;
+            }
+
+            .header-actions {
+                margin-top: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <!-- Crypto JS for AES-256 encryption -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <header>
+            <div class="header-content">
+                <div class="logo">QuizMaster</div>
+                <div class="user-greeting" id="user-greeting">Welcome back!</div>
+            </div>
+            <div class="header-actions">
+                <!-- <button id="profile-btn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Profile
+                </button> -->
+                <button id="logout-btn" class="btn btn-danger">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="main-content">
+                <!-- <section class="stats-section">
+                    <h2 class="section-title">Your Performance</h2>
+                    <div id="performance-container">
+                        <div class="loader-container">
+                            <div class="loader"></div>
+                        </div>
+                    </div>
+                </section> -->
+
+                <section class="analytics-section">
+                    <h2 class="section-title">Learning Insights</h2>
+                    <div id="quiz-insights-container">
+                        <div class="loader-container">
+                            <div class="loader"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="subjects-section">
+                    <h2 class="section-title">Available Subjects</h2>
+                    <div class="subject-cards">
+                        <div class="subject-card" data-subject="Object Oriented Programming">
+                            <h3 class="subject-title">Object Oriented Programming</h3>
+                            <p class="subject-description">Test your knowledge in OOP concepts, classes, inheritance,
+                                polymorphism, and more.</p>
+                            <div class="subject-meta">
+                                <span>Multiple choice</span>
+                                <span>Adaptive difficulty</span>
+                            </div>
+                        </div>
+
+                        <div class="subject-card" data-subject="Database Management System">
+                            <h3 class="subject-title">Database Management System</h3>
+                            <p class="subject-description">Challenge yourself with questions on SQL, normalization,
+                                transactions, and database design.</p>
+                            <div class="subject-meta">
+                                <span>Multiple choice</span>
+                                <span>Adaptive difficulty</span>
+                            </div>
+                        </div>
+
+                        <div class="subject-card" data-subject="Computer Architecture and Organization">
+                            <h3 class="subject-title">Computer Architecture and Organization</h3>
+                            <p class="subject-description">Explore topics on CPU design, memory hierarchy, instruction
+                                sets, and system organization.</p>
+                            <div class="subject-meta">
+                                <span>Multiple choice</span>
+                                <span>Adaptive difficulty</span>
+                            </div>
+                        </div>
+
+                        <div class="subject-card" data-subject="Operating System">
+                            <h3 class="subject-title">Operating System</h3>
+                            <p class="subject-description">Test your understanding of process management, memory
+                                management, file systems, and more.</p>
+                            <div class="subject-meta">
+                                <span>Multiple choice</span>
+                                <span>Adaptive difficulty</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="quick-actions">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-buttons">
+                <button id="start-quiz-btn" class="btn btn-primary btn-large">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                    Start New Quiz
+                </button>
+            </div>
+        </section>
+
+        <div id="question-container" style="display: none;">
+            <!-- Questions will be displayed here -->
+        </div>
+
+        <div id="options-container" class="options" style="display: none;">
+            <!-- Options will be displayed here -->
+        </div>
+
+        <div class="navigation" style="display: none;">
+            <button id="next-btn" class="btn btn-warning btn-large" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal">
+        <div class="modal-content">
+            <span id="close-modal" class="close">&times;</span>
+            <h2 class="modal-title">Are you sure you want to log out?</h2>
+            <p>You'll need to log back in to continue your learning journey.</p>
+            <div class="modal-actions">
+                <button id="logout-confirm" class="btn btn-danger btn-large">Yes, Log Out</button>
+                <button id="logout-cancel" class="btn btn-secondary btn-large">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLTC3RLQBXGHiRcEEXbyf4ZYMB2iSc3jI",
+            authDomain: "triroop-services.firebaseapp.com",
+            projectId: "triroop-services",
+            storageBucket: "triroop-services.firebasestorage.app",
+            messagingSenderId: "995622558317",
+            appId: "1:995622558317:web:cc131b6ce451b7c1babd64",
+            measurementId: "G-SLGY3XNMC7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Global variables
+        let currentQuestionIndex = 0;
+        let questions = [];
+        let startTime;
+        let correctAnswer;
+        let questionDifficulty = 'Medium';
+        let userEmail = '';
+        let userName = '';
+
+        // AES Encryption variables
+        const SECRET_KEY = "QU1Z-M4ST3R-S3CUR1TY-K3Y-2025";
+        const IV_LENGTH = 16;
+
+        // Gemini API Key
+        const GEMINI_API_KEY = "AIzaSyCy0-0OilbAGwUw6RBl_WZRuRUTj7sPk10";
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuthStatus();
+            await loadUserData();
+            await loadQuizInsights();
+            setupEventListeners();
+        });
+
+        // Check authentication status
+        function checkAuthStatus() {
+            const loginStatus = localStorage.getItem('loginStatus');
+            userEmail = localStorage.getItem('userEmail');
+            if (loginStatus !== 'loggedIn' || !userEmail) {
+                window.location.href = 'login.html';
+                return;
+            }
+        }
+
+        // Fixed function for loading user data
+        async function loadUserData() {
+            try {
+                const userDocRef = doc(db, "users", userEmail);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    userName = userData.name || userEmail;
+                    document.getElementById('user-greeting').textContent = `Welcome back, ${userName}!`;
+
+                    // Get performance data
+                    const performanceContainer = document.getElementById('performance-container');
+
+                    // Check if there's any quiz data for this user
+                    const testRef = collection(db, "users", userEmail, "test");
+                    const testSnapshot = await getDocs(testRef);
+
+                    if (testSnapshot.empty) {
+                        // No quizzes taken yet
+                        performanceContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3 class="empty-title">No Quiz Data Yet</h3>
+                        <p class="empty-description">Take your first quiz to see your performance statistics here.</p>
+                        <button id="first-quiz-btn" class="btn btn-primary">Take Your First Quiz</button>
+                    </div>
+                `;
+
+                        document.getElementById('first-quiz-btn').addEventListener('click', () => {
+                            document.getElementById('start-quiz-btn').click();
+                        });
+                    } else {
+                        // Calculate performance metrics
+                        let totalQuestions = 0;
+                        let correctAnswers = 0;
+                        let subjectsAttempted = new Set();
+
+                        for (const doc of testSnapshot.docs) {
+                            const testData = doc.data();
+                            // Only include subject if it exists
+                            if (testData.subject) {
+                                subjectsAttempted.add(testData.subject);
+
+                                // Fetch the correct answer from the questions collection
+                                // Only query if question exists
+                                if (testData.question) {
+                                    const questionRef = collection(db, 'questions');
+                                    const q = query(questionRef,
+                                        where("subject", "==", testData.subject),
+                                        where("question", "==", testData.question)
+                                    );
+                                    const questionSnapshot = await getDocs(q);
+
+                                    questionSnapshot.forEach((questionDoc) => {
+                                        const correctAnswer = questionDoc.data().correctAnswer;
+                                        if (testData.chosenAnswer === correctAnswer) {
+                                            correctAnswers++;
+                                        }
+                                    });
+                                }
+                            }
+
+                            totalQuestions++;
+                        }
+
+                        const averageScore = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Start quiz button
+            document.getElementById('start-quiz-btn').addEventListener('click', () => {
+                // Redirect to questions.html
+                window.location = 'questions.html';
+            });
+
+            // Add click event listeners to subject cards
+            document.querySelectorAll('.subject-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const subject = card.getAttribute('data-subject');
+                });
+            });
+
+            // Logout handlers
+            setupLogoutHandlers();
+        }
+
+        // Redirect to quiz page
+        function redirectToQuiz(subject) {
+            window.location.href = `questions.html?subject=${subject}`;
+        }
+
+        // Setup logout handlers
+        function setupLogoutHandlers() {
+            const modal = document.getElementById('logout-modal');
+            const closeBtn = document.getElementById('close-modal');
+            const logoutBtn = document.getElementById('logout-btn');
+            const confirmBtn = document.getElementById('logout-confirm');
+            const cancelBtn = document.getElementById('logout-cancel');
+
+            logoutBtn.addEventListener('click', () => modal.style.display = 'block');
+            closeBtn.addEventListener('click', () => modal.style.display = 'none');
+            cancelBtn.addEventListener('click', () => modal.style.display = 'none');
+            confirmBtn.addEventListener('click', () => {
+                localStorage.removeItem('loginStatus');
+                localStorage.removeItem('userEmail');
+                window.location.href = 'login.html';
+            });
+
+            window.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // ====== QUIZ ANALYTICS MODULE ======
+
+        // Decrypt data from Firebase
+        function decryptData(encryptedData) {
+            try {
+                if (!encryptedData || typeof encryptedData !== 'string' || !encryptedData.includes(':')) {
+                    return null;
+                }
+
+                // Split IV and encrypted data
+                const parts = encryptedData.split(':');
+                if (parts.length !== 2) {
+                    throw new Error("Invalid encrypted data format");
+                }
+
+                const iv = CryptoJS.enc.Hex.parse(parts[0]);
+                const encrypted = parts[1];
+
+                // Decrypt
+                const decrypted = CryptoJS.AES.decrypt(encrypted, SECRET_KEY, {
+                    iv: iv,
+                    padding: CryptoJS.pad.Pkcs7,
+                    mode: CryptoJS.mode.CBC
+                });
+
+                // Convert to UTF8 string
+                const decryptedString = decrypted.toString(CryptoJS.enc.Utf8);
+
+                // Try to parse as JSON if possible
+                try {
+                    return JSON.parse(decryptedString);
+                } catch (e) {
+                    // If not valid JSON, return as string
+                    return decryptedString;
+                }
+            } catch (error) {
+                console.error("Decryption error:", error);
+                return null;
+            }
+        }
+
+        // Call this function to load quiz insights with Gemini API
+        async function loadQuizInsights() {
+            const insightsContainer = document.getElementById('quiz-insights-container');
+
+            try {
+                // Show loading state
+                insightsContainer.innerHTML = `
+            <div class="insights-loading">
+                <div class="loader"></div>
+                <p>Analyzing your quiz performance...</p>
+            </div>
+        `;
+
+                // Get user profile and quiz history
+                const insights = await generateLocalInsights();
+
+                // Try to get Gemini API recommendations
+                try {
+                    console.log("Attempting to get Gemini recommendations");
+                    const geminiInsights = await sendInsightsToGemini(insights, GEMINI_API_KEY);
+                    insights.geminiResponse = geminiInsights.text;
+                    console.log("Successfully integrated Gemini recommendations");
+                } catch (error) {
+                    console.error("Failed to get Gemini recommendations:", error);
+                    // Just continue without Gemini recommendations
+                    insights.geminiResponse = null;
+                }
+
+                // Generate and display insights UI
+                const insightsUI = formatInsightsForDisplay(insights);
+                insightsContainer.innerHTML = insightsUI;
+
+            } catch (error) {
+                console.error("Error loading quiz insights:", error);
+
+                insightsContainer.innerHTML = `
+            <div class="insights-container error">
+                <h3>Error Loading Insights</h3>
+                <p>There was a problem analyzing your quiz data. Please try again later.</p>
+                <p class="error-details">${error.message}</p>
+            </div>
+        `;
+            }
+        }
+
+        // Generate local insights without API
+        async function generateLocalInsights() {
+            // Get user profile
+            const userRef = doc(db, "users", userEmail);
+            const userSnap = await getDoc(userRef);
+
+            if (!userSnap.exists()) {
+                throw new Error("User profile not found");
+            }
+
+            const userProfile = userSnap.data();
+
+            // Get quiz history
+            const historyRef = collection(db, "users", userEmail, "testHistory");
+            const historyQuery = query(historyRef, orderBy("date", "desc"));
+            const historySnapshot = await getDocs(historyQuery);
+
+            if (historySnapshot.empty) {
+                throw new Error("No quiz history available");
+            }
+
+            // Process quiz history
+            const quizHistory = [];
+            historySnapshot.forEach((doc) => {
+                const data = doc.data();
+
+                // Try to decrypt encrypted data
+                let decryptedData = null;
+                if (data.encryptedData) {
+                    decryptedData = decryptData(data.encryptedData);
+                }
+
+                quizHistory.push({
+                    id: doc.id,
+                    plainScore: data.plainScore,
+                    date: data.date?.toDate() || new Date(),
+                    checksum: data.checksum,
+                    decryptedData: decryptedData
+                });
+            });
+
+            // Generate various insights
+            const performanceTrends = analyzePerformanceTrends(quizHistory);
+            const knowledgeGaps = identifyKnowledgeGaps(quizHistory);
+            const timeEfficiency = analyzeTimeEfficiency(quizHistory);
+            const difficultyRecommendations = generateDifficultyRecommendations(quizHistory);
+
+            // Compile insights
+            const testsCompleted = userProfile.testsAttempted || 0;
+            const lastScore = userProfile.lastTestScore || 0;
+
+            let primaryInsight = "Complete more quizzes to receive more detailed insights.";
+
+            if (quizHistory.length >= 2) {
+                if (knowledgeGaps.gaps && knowledgeGaps.gaps.length > 0) {
+                    primaryInsight = `Focus your study on ${knowledgeGaps.gaps[0].section} where your score (${knowledgeGaps.gaps[0].percentageScore}%) indicates room for improvement.`;
+                } else if (performanceTrends.trend === "declining") {
+                    primaryInsight = "Your performance has been declining. Consider revising your study strategy.";
+                } else if (timeEfficiency.efficiency === "very_fast" && lastScore < 70) {
+                    primaryInsight = "You're answering quickly but may be sacrificing accuracy. Try to carefully read each question.";
+                } else if (difficultyRecommendations.recommendation === "increase_difficulty") {
+                    primaryInsight = "Your consistently high scores suggest you're ready for more challenging material.";
+                } else {
+                    primaryInsight = "Keep up the good work and maintain your current study strategy.";
+                }
+            }
+
+            return {
+                success: true,
+                user: {
+                    email: userEmail,
+                    testsCompleted,
+                    lastScore
+                },
+                primaryInsight,
+                performanceTrends,
+                knowledgeGaps,
+                timeEfficiency,
+                difficultyRecommendations,
+                quizHistory: quizHistory.map(h => ({
+                    date: h.date,
+                    score: h.plainScore
+                })).slice(0, 5)
+            };
+        }
+
+        // Generate insights from quiz history
+        async function generateInsights(userProfile, quizHistory) {
+            // Skip analytics if no history
+            if (quizHistory.length === 0) {
+                return {
+                    success: false,
+                    message: "No quiz history available."
+                };
+            }
+
+            // Performance trends analysis
+            const performanceTrends = analyzePerformanceTrends(quizHistory);
+
+            // Knowledge gaps analysis
+            const knowledgeGaps = identifyKnowledgeGaps(quizHistory);
+
+            // Time efficiency analysis
+            const timeEfficiency = analyzeTimeEfficiency(quizHistory);
+
+            // Difficulty recommendations
+            const difficultyRecommendations = generateDifficultyRecommendations(quizHistory);
+
+            // Compile comprehensive insights
+            const testsCompleted = userProfile.testsAttempted || 0;
+            const lastScore = userProfile.lastTestScore || 0;
+
+            let primaryInsight = "";
+
+            // Determine primary insight based on the data
+            if (knowledgeGaps.gaps.length > 0) {
+                primaryInsight = `Focus your study on ${knowledgeGaps.gaps[0].section} where your score (${knowledgeGaps.gaps[0].percentageScore}%) indicates room for improvement.`;
+            } else if (performanceTrends.trend === "declining") {
+                primaryInsight = "Your performance has been declining. Consider revising your study strategy or reviewing previous materials.";
+            } else if (timeEfficiency.efficiency === "very_fast" && lastScore < 70) {
+                primaryInsight = "You're answering quickly but may be sacrificing accuracy. Try to carefully read each question before answering.";
+            } else if (difficultyRecommendations.recommendation === "increase_difficulty") {
+                primaryInsight = "Your consistently high scores suggest you're ready for more challenging material.";
+            } else if (testsCompleted < 3) {
+                primaryInsight = "Complete more quizzes to receive more detailed insights on your learning patterns.";
+            } else {
+                primaryInsight = "Keep up the good work and maintain your current study strategy.";
+            }
+
+            // Compile all insights
+            return {
+                success: true,
+                user: {
+                    email: userEmail,
+                    testsCompleted,
+                    lastScore
+                },
+                primaryInsight,
+                performanceTrends,
+                knowledgeGaps,
+                timeEfficiency,
+                difficultyRecommendations,
+                quizHistory: quizHistory.map(h => ({
+                    date: h.date,
+                    score: h.plainScore
+                })).slice(0, 5) // Include only the 5 most recent for brevity
+            };
+        }
+
+        // Analyze performance trends
+        function analyzePerformanceTrends(quizHistory) {
+            if (!quizHistory || quizHistory.length === 0) {
+                return { trend: "insufficient_data", message: "Not enough quiz attempts to analyze performance trends." };
+            }
+
+            // Extract scores
+            const scores = quizHistory.map(quiz => quiz.plainScore || 0);
+
+            // Need at least 2 quizzes to detect a trend
+            if (scores.length < 2) {
+                return {
+                    trend: "baseline",
+                    message: "Completed 1 quiz. Complete more quizzes to see performance trends."
+                };
+            }
+
+            // Calculate trend
+            const firstHalf = scores.slice(Math.ceil(scores.length / 2)).reduce((sum, score) => sum + score, 0) /
+                Math.ceil(scores.length / 2);
+            const secondHalf = scores.slice(0, Math.floor(scores.length / 2)).reduce((sum, score) => sum + score, 0) /
+                Math.floor(scores.length / 2);
+
+            const difference = secondHalf - firstHalf;
+            const percentChange = firstHalf > 0 ? (difference / firstHalf) * 100 : 0;
+
+            // Determine trend
+            if (percentChange >= 5) {
+                return {
+                    trend: "improving",
+                    percentChange: Math.round(percentChange),
+                    message: `Improving performance! Your recent quiz scores are about ${Math.round(percentChange)}% higher than earlier attempts.`
+                };
+            } else if (percentChange <= -5) {
+                return {
+                    trend: "declining",
+                    percentChange: Math.round(Math.abs(percentChange)),
+                    message: `Your recent quiz scores are about ${Math.round(Math.abs(percentChange))}% lower than earlier attempts. Consider reviewing topics from your stronger performances.`
+                };
+            } else {
+                return {
+                    trend: "stable",
+                    percentChange: Math.round(Math.abs(percentChange)),
+                    message: "Your performance has been stable. Consider increasing difficulty to challenge yourself further."
+                };
+            }
+        }
+
+        // Identify knowledge gaps
+        function identifyKnowledgeGaps(quizHistory) {
+            if (!quizHistory || quizHistory.length === 0) {
+                return { gaps: [], message: "Complete quizzes to identify knowledge gaps." };
+            }
+
+            // Collect section scores across all quizzes
+            const sectionScores = {};
+
+            quizHistory.forEach(quiz => {
+                if (quiz.decryptedData?.sectionScores) {
+                    Object.entries(quiz.decryptedData.sectionScores).forEach(([section, score]) => {
+                        if (!sectionScores[section]) {
+                            sectionScores[section] = { total: 0, correct: 0, quizCount: 0 };
+                        }
+
+                        sectionScores[section].total += score.total;
+                        sectionScores[section].correct += score.correct;
+                        sectionScores[section].quizCount += 1;
+                    });
+                }
+            });
+
+            // If no section data, check individual questions
+            if (Object.keys(sectionScores).length === 0) {
+                // Fill with default sections
+                ["Database Management System", "Computer Architecture and Organization",
+                    "Operating System", "Object Oriented Programming"].forEach(section => {
+                        sectionScores[section] = { total: 0, correct: 0, quizCount: 0 };
+                    });
+
+                // Add data from test collection (this is a fallback)
+                quizHistory.forEach(quiz => {
+                    if (quiz.decryptedData?.responses) {
+                        quiz.decryptedData.responses.forEach(response => {
+                            const section = response.section || "Unknown";
+                            if (!sectionScores[section]) {
+                                sectionScores[section] = { total: 0, correct: 0, quizCount: 0 };
+                            }
+
+                            sectionScores[section].total += 1;
+                            if (response.chosenAnswer === response.correctAnswer) {
+                                sectionScores[section].correct += 1;
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Calculate percentage scores and find weakest sections
+            const sectionPerformance = Object.entries(sectionScores).map(([section, scores]) => {
+                const percentageScore = scores.total > 0 ? (scores.correct / scores.total) * 100 : 0;
+                return {
+                    section,
+                    percentageScore: Math.round(percentageScore),
+                    quizCount: scores.quizCount
+                };
+            }).sort((a, b) => a.percentageScore - b.percentageScore);
+
+            // Identify gaps (sections with < 70% score)
+            const gaps = sectionPerformance.filter(section => section.percentageScore < 70 && section.percentageScore > 0);
+
+            if (gaps.length === 0) {
+                return {
+                    gaps: [],
+                    message: "No significant knowledge gaps detected. You're performing well across all sections!",
+                    sectionPerformance
+                };
+            }
+
+            return {
+                gaps,
+                message: `You may want to focus on ${gaps.map(g => g.section).join(", ")} where your score is lower than 70%.`,
+                sectionPerformance
+            };
+        }
+
+        // Analyze time efficiency
+        function analyzeTimeEfficiency(quizHistory) {
+            if (!quizHistory || quizHistory.length === 0) {
+                return { efficiency: "unknown", message: "Complete quizzes to analyze time efficiency." };
+            }
+
+            const quizzesWithTime = quizHistory.filter(quiz => quiz.decryptedData?.completionTime);
+
+            if (quizzesWithTime.length === 0) {
+                return { efficiency: "unknown", message: "No time data available." };
+            }
+
+            // Calculate average time per question
+            const timePerQuestion = quizzesWithTime.map(quiz => {
+                const totalQuestions = quiz.decryptedData.totalQuestions || 40; // Default to 40 if not specified
+                return quiz.decryptedData.completionTime / totalQuestions;
+            });
+
+            const avgTimePerQuestion = timePerQuestion.reduce((sum, time) => sum + time, 0) / timePerQuestion.length;
+
+            // Analyze time efficiency
+            if (avgTimePerQuestion < 20) {
+                return {
+                    efficiency: "very_fast",
+                    avgSeconds: Math.round(avgTimePerQuestion),
+                    message: "You're completing questions very quickly. Are you confident in your answers or rushing? Consider checking your accuracy rate."
+                };
+            } else if (avgTimePerQuestion < 35) {
+                return {
+                    efficiency: "efficient",
+                    avgSeconds: Math.round(avgTimePerQuestion),
+                    message: "You have good time efficiency, balancing speed and accuracy."
+                };
+            } else if (avgTimePerQuestion < 60) {
+                return {
+                    efficiency: "methodical",
+                    avgSeconds: Math.round(avgTimePerQuestion),
+                    message: "You're taking your time with questions, which is fine if your accuracy is high."
+                };
+            } else {
+                return {
+                    efficiency: "slow",
+                    avgSeconds: Math.round(avgTimePerQuestion),
+                    message: "You're spending a lot of time on each question. Try to improve your speed while maintaining accuracy."
+                };
+            }
+        }
+
+        // Generate difficulty recommendations
+        function generateDifficultyRecommendations(quizHistory) {
+            if (!quizHistory || quizHistory.length === 0) {
+                return { recommendation: "baseline", message: "Complete more quizzes to receive difficulty recommendations." };
+            }
+
+            // Get the most recent quiz
+            const latestQuiz = quizHistory[0];
+            const score = latestQuiz.plainScore || 0;
+
+            // Make recommendations based on score
+            if (score >= 90) {
+                return {
+                    recommendation: "increase_difficulty",
+                    message: "You're performing excellently! Consider increasing the difficulty of your quizzes to challenge yourself further."
+                };
+            } else if (score >= 70) {
+                return {
+                    recommendation: "maintain_difficulty",
+                    message: "You're performing well at your current difficulty level. Continue to reinforce your knowledge."
+                };
+            } else {
+                return {
+                    recommendation: "decrease_difficulty",
+                    message: "You might benefit from reviewing foundational concepts or decreasing the difficulty to build confidence."
+                };
+            }
+        }
+
+        // Format insights for display
+        function formatInsightsForDisplay(insights) {
+            if (!insights.success) {
+                return `<div class="insights-container error">
+                    <h3>Could Not Generate Insights</h3>
+                    <p>${insights.message}</p>
+                </div>`;
+            }
+
+            const scoreHistory = insights.quizHistory.map(q =>
+                `<div class="score-item">
+                    <span class="score-date">${q.date.toLocaleDateString()}</span>
+                    <span class="score-value">${q.score}%</span>
+                    <div class="score-bar" style="width: ${q.score}%"></div>
+                </div>`
+            ).join('');
+
+            let gapsContent = '';
+            if (insights.knowledgeGaps.gaps && insights.knowledgeGaps.gaps.length > 0) {
+                gapsContent = insights.knowledgeGaps.gaps.map(gap =>
+                    `<div class="gap-item">
+                    <span class="gap-section">${gap.section}</span>
+                    <span class="gap-score">${gap.percentageScore}%</span>
+                    <div class="gap-bar" style="width: ${gap.percentageScore}%"></div>
+                    </div>`
+                ).join('');
+            } else {
+                gapsContent = '<p class="no-gaps">No significant knowledge gaps detected.</p>';
+            }
+
+            let geminiContent = '';
+            if (insights.geminiResponse) {
+                geminiContent = `
+                    <div class="gemini-insights">
+                        <h3>AI Learning Recommendations</h3>
+                        <div class="gemini-content">
+                            ${insights.geminiResponse.replace(/\n/g, '<br>')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="quiz-insights-dashboard">
+                    <div class="analytics-container">
+                        <div class="primary-insight">
+                            <h3>Key Recommendation</h3>
+                            <p>${insights.primaryInsight}</p>
+                        </div>
+                        
+                        <div class="insights-grid">
+                            <div class="insight-card">
+                                <h3>Performance Trend</h3>
+                                <div class="trend-indicator trend-${insights.performanceTrends.trend}">
+                                    ${insights.performanceTrends.trend === "improving" ? "↗" :
+                    insights.performanceTrends.trend === "declining" ? "↘" : "→"}
+                                </div>
+                                <p>${insights.performanceTrends.message}</p>
+                            </div>
+                            
+                            <div class="insight-card">
+                                <h3>Time Management</h3>
+                                <div class="time-efficiency efficiency-${insights.timeEfficiency.efficiency}">
+                                    ${insights.timeEfficiency.avgSeconds || '?'}s
+                                </div>
+                                <p>${insights.timeEfficiency.message}</p>
+                            </div>
+                            
+                            <div class="insight-card">
+                                <h3>Difficulty</h3>
+                                <div class="recommendation-indicator recomm-${insights.difficultyRecommendations.recommendation}">
+                                    ${insights.difficultyRecommendations.recommendation.replace(/_/g, ' ')}
+                                </div>
+                                <p>${insights.difficultyRecommendations.message}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="score-history">
+                            <h3>Recent Score History</h3>
+                            <div class="history-items">
+                                ${scoreHistory}
+                            </div>
+                        </div>
+                        
+                        <div class="knowledge-gaps">
+                            <h3>Knowledge Areas to Focus On</h3>
+                            <div class="gap-items">
+                                ${gapsContent}
+                            </div>
+                        </div>
+                    </div>
+                    ${geminiContent}
+                </div>
+            `;
+        }
+
+        // Corrected function for sending insights to Gemini API
+        async function sendInsightsToGemini(insights, apiKey) {
+            try {
+                console.log("Attempting to call Gemini API with key:", apiKey.substring(0, 5) + "...");
+
+                // Format insights data into a prompt
+                const prompt = generateGeminiPrompt(insights);
+
+                // The correct endpoint and model for Gemini API based on your curl example
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 800
+                        }
+                    })
+                });
+
+                console.log("API Response status:", response.status);
+
+                // Check for HTTP errors
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error("Gemini API error details:", errorData);
+                    throw new Error(`API returned status ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
+                }
+
+                const data = await response.json();
+                console.log("API Response data structure:", Object.keys(data));
+
+                // Extract text from the response with proper error handling
+                let responseText = "No specific recommendations available.";
+
+                if (data.candidates &&
+                    data.candidates.length > 0 &&
+                    data.candidates[0].content &&
+                    data.candidates[0].content.parts &&
+                    data.candidates[0].content.parts.length > 0) {
+                    responseText = data.candidates[0].content.parts[0].text || responseText;
+                }
+
+                console.log("Successfully received recommendations from Gemini API");
+
+                return {
+                    success: true,
+                    text: responseText
+                };
+
+            } catch (error) {
+                console.error("Error sending insights to Gemini:", error);
+
+                // Provide fallback recommendations when API fails
+                return {
+                    success: false,
+                    message: error.message,
+                    // No fallback text - the calling function will handle this case
+                };
+            }
+        }
+
+        // Generate prompt for Gemini
+        function generateGeminiPrompt(insights) {
+            return `You are an educational AI assistant. Based on the following quiz performance data, provide 3-5 specific, actionable recommendations to help the student improve their learning. Focus on concrete study strategies, not just general advice.
+
+USER QUIZ DATA:
+- Tests completed: ${insights.user.testsCompleted}
+- Last score: ${insights.user.lastScore}%
+- Performance trend: ${insights.performanceTrends.trend} (${insights.performanceTrends.message})
+- Knowledge gaps: ${insights.knowledgeGaps.message}
+- Time efficiency: ${insights.timeEfficiency.message}
+- Difficulty recommendation: ${insights.difficultyRecommendations.message}
+
+Recent scores:
+${insights.quizHistory.map(q => `- ${q.date.toLocaleDateString()}: ${q.score}%`).join('\n')}
+
+Primary insight:
+${insights.primaryInsight}
+
+Please provide specific, actionable recommendations that will help this student improve their performance. Limit your response to 5 recommendations maximum and keep them concise, clear, and immediately applicable by the student.`;
+        }
+    </script>
+</body>
+
+</html>

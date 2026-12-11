@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result - QuizMaster</title>
+    <style>
+        :root {
+            --primary-color: #4a6bfa;
+            --primary-dark: #3451c9;
+            --primary-light: #eaefff;
+            --secondary-color: #ff6b6b;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --light-text: #777777;
+            --background: #ffffff;
+            --light-gray: #f5f7fb;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--primary-light), #ffffff);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .result-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 700px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo::before {
+            content: '✓';
+            margin-right: 8px;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-stats {
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-stats p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-stats p:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .score-circle {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0%, var(--primary-color) 0%, #e6e6e6 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 10px white;
+        }
+
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .stat-label {
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .badge-success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+
+        .subjects-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .subject-tag {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .performance-details {
+            margin-top: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 107, 250, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e8ebf3;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .home-link {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .home-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .home-link:before {
+            content: '←';
+            margin-right: 0.5rem;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+
+        .loader {
+            border: 4px solid var(--light-gray);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .result-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .score-circle {
+                width: 120px;
+                height: 120px;
+            }
+
+            .score-inner {
+                width: 100px;
+                height: 100px;
+            }
+
+            .score-value {
+                font-size: 2rem;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLTC3RLQBXGHiRcEEXbyf4ZYMB2iSc3jI",
+            authDomain: "triroop-services.firebaseapp.com",
+            projectId: "triroop-services",
+            storageBucket: "triroop-services.firebasestorage.app",
+            messagingSenderId: "995622558317",
+            appId: "1:995622558317:web:cc131b6ce451b7c1babd64",
+            measurementId: "G-SLGY3XNMC7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userEmail = localStorage.getItem('userEmail');
+            if (!userEmail) {
+                alert('Session expired. Redirecting to login page.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('loading-container').style.display = 'flex';
+            document.getElementById('results-container').style.display = 'none';
+
+            let totalScore = 0;
+            let totalQuestions = 0;
+            let subjectsAttempted = new Set();
+            let subjectScores = {};
+
+            try {
+                // Get all the answers from the 'test' sub-collection for the user
+                const testRef = collection(db, "users", userEmail, "test");
+                const querySnapshot = await getDocs(testRef);
+
+                for (const docSnapshot of querySnapshot.docs) {
+                    const testData = docSnapshot.data();
+                    const { chosenAnswer, subject, question } = testData;
+
+                    // Initialize subject score tracking if not already done
+                    if (!subjectScores[subject]) {
+                        subjectScores[subject] = { correct: 0, total: 0 };
+                    }
+
+                    // Fetch the correct answer from the questions collection
+                    const questionRef = collection(db, 'questions');
+                    const q = query(questionRef, where("subject", "==", subject), where("question", "==", question));
+                    const questionSnapshot = await getDocs(q);
+
+                    let correctAnswer = '';
+                    questionSnapshot.forEach((questionDoc) => {
+                        correctAnswer = questionDoc.data().correctAnswer;
+                    });
+
+                    // Compare chosen answer with correct answer
+                    if (chosenAnswer === correctAnswer) {
+                        totalScore++;
+                        subjectScores[subject].correct++;
+                    }
+
+                    // Keep track of unique subjects attempted
+                    subjectsAttempted.add(subject);
+                    subjectScores[subject].total++;
+
+                    totalQuestions++;
+                }
+
+                const percentageScore = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
+                let status = '';
+                let statusClass = '';
+
+                if (percentageScore >= 80) {
+                    status = 'Excellent';
+                    statusClass = 'badge-success';
+                } else if (percentageScore >= 50) {
+                    status = 'Passed';
+                    statusClass = 'badge-success';
+                } else if (percentageScore >= 40) {
+                    status = 'Needs Improvement';
+                    statusClass = 'badge-warning';
+                } else {
+                    status = 'Failed';
+                    statusClass = 'badge-danger';
+                }
+
+                // Display results
+                document.getElementById('username').textContent = userEmail;
+                
+                // Generate subject tags
+                const subjectsContainer = document.getElementById('subjects-container');
+                Array.from(subjectsAttempted).forEach(subject => {
+                    const tag = document.createElement('span');
+                    tag.className = 'subject-tag';
+                    tag.textContent = subject;
+                    subjectsContainer.appendChild(tag);
+                });
+
+                // Update score circle
+                const scoreCircle = document.getElementById('score-circle');
+                scoreCircle.style.background = `conic-gradient(var(--primary-color) 0%, var(--primary-color) ${percentageScore}%, #e6e6e6 ${percentageScore}%)`;
+                document.getElementById('score-value').textContent = percentageScore;
+                
+                // Update stats
+                document.getElementById('questions-value').textContent = totalQuestions;
+                document.getElementById('correct-value').textContent = totalScore;
+                document.getElementById('incorrect-value').textContent = totalQuestions - totalScore;
+                
+                const statusElement = document.getElementById('status-value');
+                statusElement.textContent = status;
+                statusElement.className = `badge ${statusClass}`;
+
+                // Hide loading and show results
+                document.getElementById('loading-container').style.display = 'none';
+                document.getElementById('results-container').style.display = 'block';
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+                alert('An error occurred while fetching your results.');
+                document.getElementById('loading-container').style.display = 'none';
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <a href="dashboard.html" class="home-link">Back to Dashboard</a>
+    
+    <div class="result-container">
+        <div id="loading-container" class="loading">
+            <div class="loader"></div>
+        </div>
+        
+        <div id="results-container" style="display: none;">
+            <header>
+                <div class="logo">QuizMaster</div>
+                <h1>Quiz Results</h1>
+                <p id="username">Loading user...</p>
+            </header>
+            
+            <div class="score-container">
+                <div id="score-circle" class="score-circle">
+                    <div class="score-inner">
+                        <span id="score-value" class="score-value">0</span>
+                        <span class="score-label">Score %</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-stats">
+                <p>
+                    <span class="stat-label">Total Questions:</span>
+                    <span id="questions-value" class="stat-value">0</span>
+                </p>
+                <p>
+                    <span class="stat-label">Correct Answers:</span>
+                    <span id="correct-value" class="stat-value">0</span>
+                </p>
+                <p>
+                    <span class="stat-label">Incorrect Answers:</span>
+                    <span id="incorrect-value" class="stat-value">0</span>
+                </p>
+                <p>
+                    <span class="stat-label">Status:</span>
+                    <span id="status-value" class="badge badge-success">Passed</span>
+                </p>
+            </div>
+            
+            <div class="performance-details">
+                <h2 class="section-title">Subjects Attempted</h2>
+                <div id="subjects-container" class="subjects-list">
+                    <!-- Subject tags will be inserted here dynamically -->
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="dashboard.html" class="btn">Return to Dashboard</a>
+                <a href="quiz.html" class="btn btn-secondary">Take Another Quiz</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

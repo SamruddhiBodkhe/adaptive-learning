@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - QuizMaster</title>
+    <style>
+        :root {
+            --primary-color: #4a6bfa;
+            --primary-dark: #3451c9;
+            --primary-light: #eaefff;
+            --secondary-color: #ff6b6b;
+            --text-color: #333333;
+            --light-text: #777777;
+            --background: #ffffff;
+            --light-gray: #f5f7fb;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--primary-light), #ffffff);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .login-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo::before {
+            content: '✓';
+            margin-right: 8px;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--light-text);
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #dddddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: var(--light-gray);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 107, 250, 0.2);
+            background-color: white;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+        }
+
+        .remember-me input {
+            margin-right: 0.5rem;
+        }
+
+        .forgot-password {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .forgot-password:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(74, 107, 250, 0.3);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 107, 250, 0.4);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--light-text);
+        }
+
+        .register-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .register-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .home-link {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .home-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .home-link:before {
+            content: '←';
+            margin-right: 0.5rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--light-text);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #dddddd;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.7rem;
+            border-radius: var(--border-radius);
+            border: 1px solid #dddddd;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .social-btn:hover {
+            background-color: var(--light-gray);
+            transform: translateY(-2px);
+        }
+
+        .social-btn img {
+            width: 20px;
+            height: 20px;
+            margin-right: 0.5rem;
+        }
+
+        .error-message {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+    <script type="module">
+        // Import Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLTC3RLQBXGHiRcEEXbyf4ZYMB2iSc3jI",
+            authDomain: "triroop-services.firebaseapp.com",
+            projectId: "triroop-services",
+            storageBucket: "triroop-services.firebasestorage.app",
+            messagingSenderId: "995622558317",
+            appId: "1:995622558317:web:cc131b6ce451b7c1babd64",
+            measurementId: "G-SLGY3XNMC7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailField = document.getElementById('email');
+            const passwordField = document.getElementById('password');
+            const emailError = document.getElementById('email-error');
+            const passwordError = document.getElementById('password-error');
+            const loginError = document.getElementById('login-error');
+
+            // Simple email validation
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(String(email).toLowerCase());
+            }
+
+            // Input validation
+            emailField.addEventListener('blur', function() {
+                if (this.value && !validateEmail(this.value)) {
+                    emailError.style.display = 'block';
+                    emailError.textContent = 'Please enter a valid email address';
+                    this.classList.add('error');
+                } else {
+                    emailError.style.display = 'none';
+                    this.classList.remove('error');
+                }
+            });
+
+            passwordField.addEventListener('blur', function() {
+                if (this.value && this.value.length < 6) {
+                    passwordError.style.display = 'block';
+                    passwordError.textContent = 'Password should be at least 6 characters';
+                    this.classList.add('error');
+                } else {
+                    passwordError.style.display = 'none';
+                    this.classList.remove('error');
+                }
+            });
+
+            // Form submission
+            document.getElementById('login-form').addEventListener('submit', async function (event) {
+                event.preventDefault();
+                
+                // Reset errors
+                emailError.style.display = 'none';
+                passwordError.style.display = 'none';
+                loginError.style.display = 'none';
+                
+                const email = emailField.value;
+                const password = passwordField.value;
+                
+                // Validate inputs
+                let isValid = true;
+                
+                if (!email || !validateEmail(email)) {
+                    emailError.style.display = 'block';
+                    emailError.textContent = 'Please enter a valid email address';
+                    emailField.classList.add('error');
+                    isValid = false;
+                }
+                
+                if (!password || password.length < 6) {
+                    passwordError.style.display = 'block';
+                    passwordError.textContent = 'Password should be at least 6 characters';
+                    passwordField.classList.add('error');
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                // Show loading state
+                const submitBtn = document.getElementById('submit-btn');
+                const originalBtnText = submitBtn.textContent;
+                submitBtn.textContent = 'Logging in...';
+                submitBtn.disabled = true;
+
+                try {
+                    // Get the user document based on the email (used as the document name)
+                    const userDocRef = doc(db, "users", email);
+                    const userDoc = await getDoc(userDocRef);
+
+                    if (userDoc.exists()) {
+                        const userData = userDoc.data();
+                        if (userData.password === password) {
+                            // Store the user's email in local storage to maintain the session
+                            localStorage.setItem("loginStatus", "loggedIn");
+                            localStorage.setItem("userEmail", email);
+                            
+                            // Redirect to dashboard
+                            window.location = 'dashboard.html';
+                        } else {
+                            loginError.style.display = 'block';
+                            loginError.textContent = 'Invalid password. Please try again.';
+                        }
+                    } else {
+                        loginError.style.display = 'block';
+                        loginError.textContent = 'No account found with this email.';
+                    }
+                } catch (error) {
+                    console.error("Error logging in:", error);
+                    loginError.style.display = 'block';
+                    loginError.textContent = 'An error occurred while logging in. Please try again later.';
+                } finally {
+                    // Reset button state
+                    submitBtn.textContent = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+</head>
+
+<body>
+    <a href="index.html" class="home-link">Back to Home</a>
+    
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo">QuizMaster</div>
+            <h1>Welcome Back</h1>
+            <p class="login-subtitle">Log in to continue your learning journey</p>
+        </div>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email" required>
+                <div id="email-error" class="error-message"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+                <div id="password-error" class="error-message"></div>
+            </div>
+            
+            <div class="form-options">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <a href="forgot-password.html" class="forgot-password">Forgot Password?</a>
+            </div>
+            
+            <div id="login-error" class="error-message" style="margin-bottom: 1rem;"></div>
+            
+            <button type="submit" id="submit-btn" class="btn">Log In</button>
+            
+            <p class="register-link">Don't have an account? <a href="register.html">Register here</a></p>
+        </form>
+    </div>
+</body>
+
+</html>

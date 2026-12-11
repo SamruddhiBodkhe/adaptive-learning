@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Questions - QuizMaster</title>
+  <style>
+    :root {
+      --primary-color: #4a6bfa;
+      --primary-dark: #3451c9;
+      --primary-light: #eaefff;
+      --secondary-color: #ff6b6b;
+      --success-color: #2ecc71;
+      --warning-color: #f39c12;
+      --danger-color: #e74c3c;
+      --text-color: #333333;
+      --light-text: #777777;
+      --background: #f5f7fb;
+      --white: #ffffff;
+      --light-gray: #f1f4f9;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--text-color);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header styles */
+    .header {
+      background-color: var(--white);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo::before {
+      content: "✓";
+      margin-right: 8px;
+      font-size: 1.5rem;
+      color: var(--secondary-color);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    /* Main container */
+    .main-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    /* Quiz progress */
+    .quiz-progress {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .stat-item {
+      background-color: var(--light-gray);
+      padding: 0.6rem 1rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stat-icon {
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background-color: var(--light-gray);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right,
+          var(--primary-color),
+          var(--primary-dark));
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* Question container */
+    .question-container {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(to right,
+          var(--primary-color),
+          var(--secondary-color));
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .difficulty-easy {
+      background-color: rgba(46, 204, 113, 0.1);
+      color: var(--success-color);
+    }
+
+    .difficulty-medium {
+      background-color: rgba(243, 156, 18, 0.1);
+      color: var(--warning-color);
+    }
+
+    .difficulty-hard {
+      background-color: rgba(231, 76, 60, 0.1);
+      color: var(--danger-color);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .category-info {
+      font-size: 0.9rem;
+      color: var(--light-text);
+    }
+
+    .question-number {
+      font-size: 0.9rem;
+      color: var(--light-text);
+      font-weight: 500;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* Options */
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-wrapper {
+      position: relative;
+    }
+
+    .option-input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .option-label {
+      display: block;
+      padding: 1.2rem 1.5rem;
+      border: 2px solid #e1e8ed;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      padding-left: 3rem;
+    }
+
+    .option-label:hover {
+      background-color: var(--primary-light);
+      border-color: var(--primary-color);
+    }
+
+    .option-input:checked+.option-label {
+      background-color: var(--primary-light);
+      border-color: var(--primary-color);
+      font-weight: 500;
+    }
+
+    .option-input:checked+.option-label::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background-color: var(--primary-color);
+    }
+
+    .option-checkmark {
+      position: absolute;
+      top: 50%;
+      left: 1.2rem;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .option-input:checked+.option-label .option-checkmark {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .option-input:checked+.option-label .option-checkmark::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      background-color: white;
+      border-radius: 50%;
+    }
+
+    /* Navigation */
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(74, 107, 250, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-warning {
+      background-color: var(--warning-color);
+      color: white;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background-color: #d68910;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(243, 156, 18, 0.3);
+    }
+
+    .btn-large {
+      padding: 1rem 2rem;
+    }
+
+    /* Quiz complete */
+    .quiz-complete {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .quiz-complete h2 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .result-summary {
+      margin-bottom: 2rem;
+    }
+
+    .result-item {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .score-circle {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary-color) 0%,
+          var(--primary-color) 0%,
+          #e6e6e6 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      box-shadow: inset 0 0 0 10px white;
+    }
+
+    .score-inner {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--box-shadow);
+    }
+
+    .score-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--light-text);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    /* Timer */
+    .timer {
+      font-size: 1rem;
+      color: var(--light-text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .timer-icon {
+      color: var(--primary-color);
+    }
+
+    /* Loader */
+    .loader-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+    }
+
+    .loader {
+      border: 4px solid var(--light-gray);
+      border-radius: 50%;
+      border-top: 4px solid var(--primary-color);
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Section scores */
+    .section-scores {
+      background-color: var(--light-gray);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: left;
+    }
+
+    .section-scores h3 {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .section-score-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e1e8ed;
+    }
+
+    .section-score-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .quiz-progress {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .progress-stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .question-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+  <!-- Crypto JS for AES-256 encryption -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a href="dashboard.html" class="logo">QuizMaster</a>
+      <div class="timer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="timer-icon">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="timer-display">00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <div class="quiz-progress">
+      <div class="progress-stats">
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stat-icon">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Correct: <span id="correct-count">0</span>
+        </div>
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stat-icon">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          Incorrect: <span id="incorrect-count">0</span>
+        </div>
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stat-icon">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+          </svg>
+          Question: <span id="question-counter">1</span> /
+          <span id="total-questions">40</span>
+        </div>
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stat-icon">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Section: <span id="current-section">Loading...</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div id="progress-bar" class="progress-bar" style="width: 2.5%"></div>
+      </div>
+    </div>
+
+    <div id="loading-container" class="loader-container">
+      <div class="loader"></div>
+    </div>
+
+    <div id="question-container" class="question-container" style="display: none">
+      <div id="difficulty-badge" class="difficulty-badge difficulty-easy">
+        Easy
+      </div>
+
+      <div class="question-meta">
+        <div id="category-info" class="category-info">
+          Category: Loading...
+        </div>
+        <div id="question-number" class="question-number">
+          Question 1 of 40
+        </div>
+      </div>
+
+      <div id="question-text" class="question-text">Loading question...</div>
+
+      <div id="options-container" class="options-container">
+        <!-- Options will be inserted here dynamically -->
+      </div>
+
+      <div class="navigation">
+        <button id="next-btn" class="btn btn-primary" disabled>
+          Next Question
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="quiz-complete" class="quiz-complete" style="display: none">
+      <!-- Quiz complete content will be inserted here dynamically -->
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      where,
+      doc,
+      setDoc,
+      serverTimestamp,
+      addDoc,
+      updateDoc,
+      getDoc,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLTC3RLQBXGHiRcEEXbyf4ZYMB2iSc3jI",
+      authDomain: "triroop-services.firebaseapp.com",
+      projectId: "triroop-services",
+      storageBucket: "triroop-services.firebasestorage.app",
+      messagingSenderId: "995622558317",
+      appId: "1:995622558317:web:cc131b6ce451b7c1babd64",
+      measurementId: "G-SLGY3XNMC7",
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Quiz sections configuration
+    const quizSections = [
+      { name: "Database Management System", category: "Database Management System" },
+      { name: "Computer Architecture and Organization", category: "Computer Architecture and Organization" },
+      { name: "Operating System", category: "Operating System" },
+      { name: "Object Oriented Programming", category: "Object Oriented Programming" }
+    ];
+
+    // AES Encryption variables
+    const SECRET_KEY = "QU1Z-M4ST3R-S3CUR1TY-K3Y-2025";  // Should be stored securely in a real app
+    const IV_LENGTH = 16;  // For AES-256, IV length is always 16 bytes
+
+    // Variables
+    let currentQuestionNumber = 1;
+    let correctCount = 0;
+    let incorrectCount = 0;
+    let currentCorrectAnswer = "";
+    let startTime = Date.now();
+    let questionStartTime = Date.now();
+    let currentDifficulty = "easy";
+    let questionsLoaded = 0;
+    let questionsPerSection = 10;
+    let totalQuestions = questionsPerSection * quizSections.length;
+    let timer;
+    let timerSeconds = 0;
+    let userEmail = "";
+    let currentSectionIndex = 0;
+    let usedQuestionsBySection = {};
+    let sectionScores = {};
+    let quizToken = "";  // Session token to verify quiz integrity
+    let quizResponses = []; // Store encrypted responses
+
+    // Encryption functions
+    function encryptData(data) {
+      try {
+        // Generate random IV
+        const iv = CryptoJS.lib.WordArray.random(IV_LENGTH);
+
+        // Convert data to JSON string if it's an object
+        const dataString = typeof data === 'object' ? JSON.stringify(data) : String(data);
+
+        // Encrypt
+        const encrypted = CryptoJS.AES.encrypt(dataString, SECRET_KEY, {
+          iv: iv,
+          padding: CryptoJS.pad.Pkcs7,
+          mode: CryptoJS.mode.CBC
+        });
+
+        // Combine IV and encrypted data
+        const ivHex = iv.toString(CryptoJS.enc.Hex);
+        const encryptedHex = encrypted.toString();
+
+        // Return combined string
+        return ivHex + ':' + encryptedHex;
+      } catch (error) {
+        console.error("Encryption error:", error);
+        return null;
+      }
+    }
+
+    function decryptData(encryptedData) {
+      try {
+        // Split IV and encrypted data
+        const parts = encryptedData.split(':');
+        if (parts.length !== 2) {
+          throw new Error("Invalid encrypted data format");
+        }
+
+        const iv = CryptoJS.enc.Hex.parse(parts[0]);
+        const encrypted = parts[1];
+
+        // Decrypt
+        const decrypted = CryptoJS.AES.decrypt(encrypted, SECRET_KEY, {
+          iv: iv,
+          padding: CryptoJS.pad.Pkcs7,
+          mode: CryptoJS.mode.CBC
+        });
+
+        // Convert to UTF8 string
+        const decryptedString = decrypted.toString(CryptoJS.enc.Utf8);
+
+        // Try to parse as JSON if possible
+        try {
+          return JSON.parse(decryptedString);
+        } catch (e) {
+          // If not valid JSON, return as string
+          return decryptedString;
+        }
+      } catch (error) {
+        console.error("Decryption error:", error);
+        return null;
+      }
+    }
+
+    // Generate a unique quiz token
+    function generateQuizToken() {
+      const timestamp = new Date().getTime();
+      const randomPart = Math.random().toString(36).substring(2, 10);
+      const userPart = userEmail.split('@')[0].substring(0, 5);
+      return `${userPart}-${timestamp}-${randomPart}`;
+    }
+
+    // Check authentication status
+    function checkAuthStatus() {
+      const loginStatus = localStorage.getItem("loginStatus");
+      userEmail = localStorage.getItem("userEmail");
+
+      if (loginStatus !== "loggedIn" || !userEmail) {
+        window.location.href = "login.html";
+        return false;
+      }
+
+      // Generate a new quiz token for this session
+      quizToken = generateQuizToken();
+
+      return true;
+    }
+
+    // Update UI elements
+    function updateUI() {
+      document.getElementById("correct-count").textContent = correctCount;
+      document.getElementById("incorrect-count").textContent = incorrectCount;
+      document.getElementById("question-counter").textContent = currentQuestionNumber;
+      document.getElementById("total-questions").textContent = totalQuestions;
+
+      // Update progress bar
+      const progressPercentage = (currentQuestionNumber / totalQuestions) * 100;
+      document.getElementById("progress-bar").style.width = `${progressPercentage}%`;
+
+      // Update section indicator
+      const currentSection = quizSections[currentSectionIndex];
+      document.getElementById("current-section").textContent = currentSection.name;
+    }
+
+    // Save quiz results to Firebase with encryption
+    async function saveQuizResults() {
+      try {
+        // Calculate final scores
+        const totalAnswered = correctCount + incorrectCount;
+        const percentageScore = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+        // Get completion time
+        const minutes = Math.floor(timerSeconds / 60);
+        const seconds = timerSeconds % 60;
+        const timeString = `${minutes}m ${seconds}s`;
+
+        // Prepare the result data
+        const resultData = {
+          token: quizToken,
+          score: percentageScore,
+          correctAnswers: correctCount,
+          totalQuestions: totalAnswered,
+          completionTime: timerSeconds,
+          sectionScores: sectionScores,
+          timestamp: new Date().toISOString(),
+          responses: quizResponses
+        };
+
+        // Encrypt the entire result
+        const encryptedResult = encryptData(resultData);
+
+        // Create a checksum for data integrity
+        const checksum = CryptoJS.SHA256(JSON.stringify(resultData)).toString();
+
+        // Get user reference
+        const userRef = doc(db, "users", userEmail);
+
+        // Get current user data
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          // Update user document with encrypted quiz results
+          await updateDoc(userRef, {
+            testsAttempted: increment(1),
+            lastTestScore: percentageScore,
+            lastTestDate: serverTimestamp(),
+            totalTestTime: timerSeconds,
+            lastTestChecksum: checksum
+          });
+        } else {
+          // Create a new user document if it doesn't exist
+          await setDoc(userRef, {
+            email: userEmail,
+            testsAttempted: 1,
+            lastTestScore: percentageScore,
+            lastTestDate: serverTimestamp(),
+            totalTestTime: timerSeconds,
+            lastTestChecksum: checksum
+          });
+        }
+
+        // Save encrypted result to history
+        const historyRef = collection(db, "users", userEmail, "testHistory");
+        await addDoc(historyRef, {
+          encryptedData: encryptedResult,
+          checksum: checksum,
+          plainScore: percentageScore, // Keep a plaintext score for easy querying
+          date: serverTimestamp()
+        });
+
+        console.log("Encrypted quiz results saved successfully");
+      } catch (error) {
+        console.error("Error saving quiz results:", error);
+      }
+    }
+
+    // Show quiz complete screen
+    function showQuizComplete() {
+      // Hide question container and loading
+      document.getElementById("loading-container").style.display = "none";
+      document.getElementById("question-container").style.display = "none";
+
+      // Calculate percentage score
+      const totalAnswered = correctCount + incorrectCount;
+      const percentageScore = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+      // Get quiz completion time
+      const minutes = Math.floor(timerSeconds / 60);
+      const seconds = timerSeconds % 60;
+      const timeString = `${minutes}m ${seconds}s`;
+
+      // Update score circle
+      const scoreCircle = document.createElement("div");
+      scoreCircle.className = "score-circle";
+      scoreCircle.style.background = `conic-gradient(var(--primary-color) 0%, var(--primary-color) ${percentageScore}%, #e6e6e6 ${percentageScore}%)`;
+
+      const scoreInner = document.createElement("div");
+      scoreInner.className = "score-inner";
+
+      const scoreValue = document.createElement("span");
+      scoreValue.className = "score-value";
+      scoreValue.textContent = percentageScore;
+
+      const scoreLabel = document.createElement("span");
+      scoreLabel.className = "score-label";
+      scoreLabel.textContent = "Score %";
+
+      scoreInner.appendChild(scoreValue);
+      scoreInner.appendChild(scoreLabel);
+      scoreCircle.appendChild(scoreInner);
+
+      // Create results container
+      const quizComplete = document.getElementById("quiz-complete");
+      quizComplete.innerHTML = `
+        <h2>Quiz Completed!</h2>
+        <div class="result-summary">
+          <p class="result-item">You answered ${correctCount} out of ${totalAnswered} questions correctly.</p>
+          <p class="result-item">Quiz completed in: ${timeString}</p>
+        </div>
+      `;
+
+      // Add section scores
+      const sectionScoresDiv = document.createElement("div");
+      sectionScoresDiv.className = "section-scores";
+      sectionScoresDiv.innerHTML = "<h3>Section Scores</h3>";
+
+      for (const section of quizSections) {
+        const sectionScore = sectionScores[section.category] || { correct: 0, total: 0 };
+        const scorePercent = sectionScore.total > 0 ? Math.round((sectionScore.correct / sectionScore.total) * 100) : 0;
+
+        const sectionScoreItem = document.createElement("div");
+        sectionScoreItem.className = "section-score-item";
+        sectionScoreItem.innerHTML = `
+          <p><strong>${section.name}:</strong> ${sectionScore.correct}/${sectionScore.total} (${scorePercent}%)</p>
+        `;
+        sectionScoresDiv.appendChild(sectionScoreItem);
+      }
+
+      quizComplete.appendChild(sectionScoresDiv);
+
+      // Add score circle
+      quizComplete.appendChild(scoreCircle);
+
+      // Add action buttons
+      const actionButtons = document.createElement("div");
+      actionButtons.className = "action-buttons";
+
+      const dashboardButton = document.createElement("a");
+      dashboardButton.href = "dashboard.html";
+      dashboardButton.className = "btn btn-primary";
+      dashboardButton.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
+        </svg>
+        Return to Dashboard
+      `;
+
+      const newQuizButton = document.createElement("a");
+      newQuizButton.href = "javascript:void(0)";
+      newQuizButton.className = "btn btn-warning";
+      newQuizButton.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <polyline points="23 20 23 14 17 14"></polyline>
+          <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+        </svg>
+        Take Another Quiz
+      `;
+      newQuizButton.addEventListener("click", () => {
+        resetQuiz();
+        startTimer();
+        loadNextQuestion();
+      });
+
+      actionButtons.appendChild(dashboardButton);
+      actionButtons.appendChild(newQuizButton);
+      quizComplete.appendChild(actionButtons);
+
+      // Display quiz complete section
+      quizComplete.style.display = "block";
+
+      // Save results to Firebase
+      saveQuizResults();
+
+      // Clear section-specific used question IDs
+      localStorage.removeItem("usedQuestionsBySection");
+    }
+
+    // Initialize quiz
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!checkAuthStatus()) return;
+
+      resetQuiz();
+      startTimer();
+      loadNextQuestion();
+    });
+
+    // Reset quiz state
+    function resetQuiz() {
+      usedQuestionsBySection = {};
+      sectionScores = {};
+      quizSections.forEach(section => {
+        usedQuestionsBySection[section.category] = [];
+        sectionScores[section.category] = { correct: 0, total: 0 };
+      });
+
+      localStorage.setItem("usedQuestionsBySection", JSON.stringify(usedQuestionsBySection));
+
+      questionsLoaded = 0;
+      currentQuestionNumber = 1;
+      correctCount = 0;
+      incorrectCount = 0;
+      timerSeconds = 0;
+      currentSectionIndex = 0;
+      quizResponses = []; // Reset stored responses
+      quizToken = generateQuizToken(); // Generate a new token
+
+      updateUI();
+    }
+
+    // Start timer
+    function startTimer() {
+      clearInterval(timer);
+      timerSeconds = 0;
+      updateTimerDisplay();
+
+      timer = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    // Update timer display
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timerSeconds / 60);
+      const seconds = timerSeconds % 60;
+      document.getElementById("timer-display").textContent = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+    }
+
+    // Get difficulty class
+    function getDifficultyClass(difficulty) {
+      switch (difficulty.toLowerCase()) {
+        case "easy":
+          return "difficulty-easy";
+        case "medium":
+          return "difficulty-medium";
+        case "hard":
+          return "difficulty-hard";
+        default:
+          return "difficulty-easy";
+      }
+    }
+
+    // Handle answer selection
+    async function handleAnswerSelection() {
+      const timeTaken = Math.round((Date.now() - questionStartTime) / 1000);
+      const selectedAnswer = document.querySelector('input[name="answer"]:checked')?.value;
+      const currentSection = quizSections[currentSectionIndex];
+
+      if (selectedAnswer) {
+        // Create response data
+        const responseData = {
+          questionId: document.querySelector('.question-container').getAttribute('data-question-id') || 'unknown',
+          question: document.getElementById("question-text").textContent,
+          chosenAnswer: selectedAnswer,
+          correctAnswer: currentCorrectAnswer,
+          subject: currentSection.category,
+          timestamp: new Date().toISOString(),
+          difficulty: currentDifficulty,
+          section: currentSection.name,
+          timeTaken: timeTaken,
+          questionNumber: currentQuestionNumber
+        };
+
+        // Encrypt response and add to array
+        const encryptedResponse = encryptData(responseData);
+        quizResponses.push({
+          encrypted: encryptedResponse,
+          checksum: CryptoJS.SHA256(JSON.stringify(responseData)).toString()
+        });
+
+        // Save answer to Firestore (just basic info, not the full encrypted response)
+        try {
+          const userTestRef = collection(db, "users", userEmail, "test");
+          await addDoc(userTestRef, {
+            quizToken: quizToken,
+            questionNumber: currentQuestionNumber,
+            timestamp: serverTimestamp(),
+            encryptedResponse: encryptedResponse
+          });
+        } catch (error) {
+          console.error("Error saving answer:", error);
+        }
+
+        // Check if answer is correct
+        if (selectedAnswer === currentCorrectAnswer) {
+          correctCount++;
+          // Update section scores
+          if (!sectionScores[currentSection.category]) {
+            sectionScores[currentSection.category] = { correct: 0, total: 0 };
+          }
+          sectionScores[currentSection.category].correct++;
+          sectionScores[currentSection.category].total++;
+
+          // Update difficulty based on API response
+          currentDifficulty = await sendQuizData(1, currentDifficulty, timeTaken);
+        } else {
+          incorrectCount++;
+          // Update section scores
+          if (!sectionScores[currentSection.category]) {
+            sectionScores[currentSection.category] = { correct: 0, total: 0 };
+          }
+          sectionScores[currentSection.category].total++;
+
+          // Update difficulty based on API response
+          currentDifficulty = await sendQuizData(0, currentDifficulty, timeTaken);
+        }
+      }
+
+      // Move to next question or section
+      currentQuestionNumber++;
+      questionsLoaded++;
+
+      const sectionQuestionsLoaded = usedQuestionsBySection[currentSection.category].length;
+
+      // Check if we've completed the current section
+      if (sectionQuestionsLoaded >= questionsPerSection) {
+        // Move to the next section
+        currentSectionIndex++;
+
+        // Check if we've completed all sections
+        if (currentSectionIndex >= quizSections.length) {
+          // Quiz is complete
+          calculateFinalScore();
+          return;
+        }
+      }
+
+      updateUI();
+      loadNextQuestion();
+    }
+
+    // Load the next question
+    function loadNextQuestion() {
+      const currentSection = quizSections[currentSectionIndex];
+      loadQuestion(currentDifficulty, currentSection.category);
+    }
+
+    // Calculate final score
+    function calculateFinalScore() {
+      // Stop timer
+      clearInterval(timer);
+
+      // Show quiz complete
+      showQuizComplete();
+    }
+
+    // Get used question IDs for the current section
+    function getUsedQuestionIds(category) {
+      const savedData = localStorage.getItem("usedQuestionsBySection");
+      if (savedData) {
+        try {
+          usedQuestionsBySection = JSON.parse(savedData);
+        } catch (e) {
+          console.error("Error parsing used questions:", e);
+          usedQuestionsBySection = {};
+        }
+      }
+
+      return usedQuestionsBySection[category] || [];
+    }
+
+    // Add used question ID for the current section
+    function addUsedQuestionId(id, category) {
+      if (!usedQuestionsBySection[category]) {
+        usedQuestionsBySection[category] = [];
+      }
+
+      usedQuestionsBySection[category].push(id);
+      localStorage.setItem("usedQuestionsBySection", JSON.stringify(usedQuestionsBySection));
+    }
+
+    // Send quiz data to prediction API
+    async function sendQuizData(result, difficulty, timeTaken) {
+      console.log("Sending quiz data:", result, difficulty, timeTaken);
+      const formattedDifficulty = difficulty.charAt(0).toUpperCase() + difficulty.slice(1).toLowerCase();
+
+      try {
+        const predictUrl = window.location.protocol === "file:"
+          ? "http://127.0.0.1:5000/predict"
+          : `${window.location.origin}/predict`;
+        const response = await fetch(predictUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            result: result,
+            currentDifficulty: formattedDifficulty,
+            timeTaken: timeTaken,
+          }),
+        });
+
+        const data = await response.json();
+        console.log(JSON.stringify(data).replace(/"/g, "").toLocaleLowerCase());
+
+        // Update the difficulty based on the API response
+        return JSON.stringify(data).replace(/"/g, "").toLocaleLowerCase();
+      } catch (error) {
+        console.error("Error sending quiz data:", error);
+
+        // If API fails, use a simple fallback algorithm
+        if (result === 1) {
+          // If correct, potentially increase difficulty
+          if (difficulty === "easy" && Math.random() > 0.7) return "medium";
+          if (difficulty === "medium" && Math.random() > 0.8) return "hard";
+        } else {
+          // If incorrect, potentially decrease difficulty
+          if (difficulty === "hard") return "medium";
+          if (difficulty === "medium" && Math.random() > 0.5) return "easy";
+        }
+
+        return difficulty;
+      }
+    }
+
+    // Load question
+    async function loadQuestion(difficulty, category) {
+      try {
+        // Show loading indicator
+        document.getElementById("loading-container").style.display = "flex";
+        document.getElementById("question-container").style.display = "none";
+        document.getElementById("quiz-complete").style.display = "none";
+
+        const questionsRef = collection(db, "questions");
+        const usedIds = getUsedQuestionIds(category);
+
+        // Query questions with the given difficulty and category
+        const q = query(
+          questionsRef,
+          where("difficulty", "==", difficulty),
+          where("category", "==", category)
+        );
+
+        const querySnapshot = await getDocs(q);
+
+        // Filter out already used questions
+        const availableQuestions = querySnapshot.docs.filter(
+          (doc) => !usedIds.includes(doc.id)
+        );
+
+        if (availableQuestions.length === 0) {
+          // If no questions available with the current difficulty, try any difficulty for this category
+          const anyDifficultyQuery = query(
+            questionsRef,
+            where("category", "==", category)
+          );
+
+          const anyDifficultySnapshot = await getDocs(anyDifficultyQuery);
+
+          const anyAvailableQuestions = anyDifficultySnapshot.docs.filter(
+            (doc) => !usedIds.includes(doc.id)
+          );
+
+          if (anyAvailableQuestions.length === 0) {
+            // No more questions available for this category
+
+            // Move to the next section
+            currentSectionIndex++;
+
+            // Check if we've completed all sections
+            if (currentSectionIndex >= quizSections.length) {
+              showQuizComplete();
+              return false;
+            }
+
+            // Start the next section
+            loadNextQuestion();
+            return true;
+          }
+
+          // Use a question with any difficulty from this category
+          const randomIndex = Math.floor(Math.random() * anyAvailableQuestions.length);
+          const selectedDoc = anyAvailableQuestions[randomIndex];
+          const data = selectedDoc.data();
+
+          currentDifficulty = data.difficulty || "easy";
+          displayQuestion(selectedDoc.id, data, category);
+        } else {
+          // Use a question with the specified difficulty
+          const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+          const selectedDoc = availableQuestions[randomIndex];
+          const data = selectedDoc.data();
+
+          displayQuestion(selectedDoc.id, data, category);
+        }
+
+        return true;
+      } catch (error) {
+        console.error("Error loading question:", error);
+        document.getElementById("loading-container").style.display = "none";
+        alert("Error loading question. Please try again.");
+        return false;
+      }
+    }
+
+    // Enable next button
+    function enableNextButton() {
+      document.getElementById("next-btn").disabled = false;
+    }
+
+    // Display question
+    function displayQuestion(questionId, data, category) {
+      // Reset question timer
+      questionStartTime = Date.now();
+
+      // Store current correct answer
+      currentCorrectAnswer = data.correctAnswer;
+
+      // Track that we've used this question
+      addUsedQuestionId(questionId, category);
+
+      // Update UI
+      const difficultyBadge = document.getElementById("difficulty-badge");
+      difficultyBadge.textContent = currentDifficulty.charAt(0).toUpperCase() + currentDifficulty.slice(1);
+      difficultyBadge.className = `difficulty-badge ${getDifficultyClass(currentDifficulty)}`;
+
+      // Hide loading and show question
+      document.getElementById("loading-container").style.display = "none";
+      const questionContainer = document.getElementById("question-container");
+      questionContainer.style.display = "block";
+
+      // Store the question ID as a data attribute for reference
+      questionContainer.setAttribute('data-question-id', questionId);
+
+      document.getElementById("category-info").textContent = `Category: ${data.category || "General"}`;
+      document.getElementById("question-number").textContent = `Question ${currentQuestionNumber} of ${totalQuestions}`;
+      document.getElementById("question-text").textContent = data.question;
+
+      // Create option elements
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      // Shuffle options for better security (prevent pattern recognition)
+      const options = [...data.options];
+      if (!data.preserveOrder) { // Only shuffle if not specified to preserve order
+        for (let i = options.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [options[i], options[j]] = [options[j], options[i]];
+        }
+      }
+
+      options.forEach((option, index) => {
+        const optionWrapper = document.createElement("div");
+        optionWrapper.className = "option-wrapper";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "answer";
+        input.id = `option-${index}`;
+        input.className = "option-input";
+        input.value = option;
+
+        const label = document.createElement("label");
+        label.htmlFor = `option-${index}`;
+        label.className = "option-label";
+
+        const checkmark = document.createElement("span");
+        checkmark.className = "option-checkmark";
+
+        label.appendChild(checkmark);
+        label.appendChild(document.createTextNode(option));
+
+        optionWrapper.appendChild(input);
+        optionWrapper.appendChild(label);
+        optionsContainer.appendChild(optionWrapper);
+
+        // Add event listener to enable next button when an option is selected
+        input.addEventListener("change", enableNextButton);
+      });
+
+      // Set up the next button
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.disabled = true;
+
+      if (currentQuestionNumber === totalQuestions) {
+        nextBtn.textContent = "Finish Quiz";
+        nextBtn.innerHTML = 'Finish Quiz <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        nextBtn.onclick = calculateFinalScore;
+      } else {
+        nextBtn.textContent = "Next Question";
+        nextBtn.innerHTML = 'Next Question <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        nextBtn.onclick = handleAnswerSelection;
+      }
+
+      updateUI();
+    }
+  </script>
+</body>
+
+</html>
